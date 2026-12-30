@@ -5,8 +5,8 @@ Welcome to the **TestDino Examples** directory. This collection shows how to int
 Each example shows how to:
 
 - run Playwright tests in shards
-- merge the results into `playwright-report/report.json`
-- upload the merged report to TestDino
+- stream the results to TestDino while the tests run
+- group all shards into one run
 
 ## Prerequisites
 
@@ -19,7 +19,7 @@ Get your token from [testdino](https://app.testdino.com).
 
 ## Playwright
 
-Examples demonstrating Playwright integration with TestDino, including sharding, report merging, and CI setup.
+Examples demonstrating Playwright integration with TestDino, including sharding, live results, and CI setup.
 
 ### CI
 

@@ -1,12 +1,12 @@
 # TestDino Playwright Example for AWS CodeBuild
 
-This example runs Playwright tests in 4 [AWS CodeBuild](https://aws.amazon.com/codebuild/) shard passes, merges the results into `playwright-report/report.json`, and uploads the merged report to [TestDino](https://app.testdino.com).
+This example runs Playwright tests in 4 [AWS CodeBuild](https://aws.amazon.com/codebuild/) shard passes and streams the results to [TestDino](https://app.testdino.com) while the tests run. All shard passes appear as one run.
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) v16+
+- [Node.js](https://nodejs.org/) v18+
 - [npm](https://www.npmjs.com/)
-- TestDino API key for report upload
+- TestDino API key
 - AWS account with CodeBuild access
 
 ---
@@ -45,25 +45,18 @@ npx playwright install
 ```bash
 npm ci
 npx playwright install
-npx playwright test
-npx tdpw upload ./playwright-report --token="YOUR_TESTDINO_TOKEN"
+TESTDINO_TOKEN="YOUR_TESTDINO_TOKEN" npx playwright test
 ```
 
 ## What Happens In CI
 
 - AWS CodeBuild runs 4 Playwright shard passes
-- blob reports are collected from each shard pass
-- the reports are merged into `playwright-report/report.json`
-- the merged report is uploaded to TestDino
+- the `@testdino/playwright` reporter in `playwright.config.ts` streams each result to TestDino as the test finishes
+- every shard pass uses the same `--ci-run-id`, so TestDino groups them into one run
 
-<img src="../../assets/aws-codebuild/testdino-aws-codebuild-pipeline.png" alt="AWS CodeBuild pipeline run" width="800" />
+There is no merge or upload step. Each shard pass also keeps its own HTML and JUnit report as a build artifact.
 
-<img src="../../assets/aws-codebuild/testdino-aws-codebuild-testrun.png" alt="TestDino test run from AWS CodeBuild" width="800" />
-
-<img src="../../assets/aws-codebuild/testdino-aws-codebuild-upload.png" alt="AWS CodeBuild upload step" width="800" />
-
-
-
+Full guide: [AWS CodeBuild setup](https://docs.testdino.com/guides/playwright-amazon-codebuild)
 
 ## Support
 
