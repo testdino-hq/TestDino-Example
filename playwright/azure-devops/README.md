@@ -1,13 +1,13 @@
 # TestDino Playwright Example for Azure DevOps
 
-This example runs Playwright tests in 4 [Azure DevOps](https://azure.microsoft.com/products/devops) shards, merges the results into `playwright-report/report.json`, and uploads the merged report to [TestDino](https://app.testdino.com).
+This example runs Playwright tests in 4 [Azure DevOps](https://azure.microsoft.com/products/devops) shards and streams the results to [TestDino](https://app.testdino.com) while the tests run. All shards appear as one run.
 
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) v16+
+- [Node.js](https://nodejs.org/) v18+
 - [npm](https://www.npmjs.com/)
-- TestDino API key for report upload
+- TestDino API key
 - Azure DevOps project with pipelines enabled
 
 ---
@@ -47,24 +47,18 @@ npx playwright install
 ```bash
 npm ci
 npx playwright install
-npx playwright test
-npx tdpw upload ./playwright-report --token="YOUR_TESTDINO_TOKEN"
+TESTDINO_TOKEN="YOUR_TESTDINO_TOKEN" npx playwright test
 ```
 
 ## What Happens In CI
 
 - Azure DevOps runs 4 Playwright shards
-- blob reports are collected from each shard
-- the reports are merged into `playwright-report/report.json`
-- the merged report is uploaded to TestDino
+- the `@testdino/playwright` reporter in `playwright.config.ts` streams each result to TestDino as the test finishes
+- every shard uses the same `--ci-run-id`, so TestDino groups them into one run
 
-<img src="../../assets/azure-devops/testdino-azuredevops-pipeline.png" alt="Azure DevOps pipeline run" width="800" />
+There is no merge or upload step. Each shard also keeps its own HTML and JUnit report as a build artifact.
 
-<img src="../../assets/azure-devops/testdino-azuredevops-testrun.png" alt="TestDino test run from Azure DevOps" width="800" />
-
-<img src="../../assets/azure-devops/testdino-azuredevops-upload.png" alt="Azure DevOps upload step" width="800" />
-
-
+Full guide: [Azure DevOps setup](https://docs.testdino.com/guides/playwright-azure-devops-pipeline)
 
 ## Support
 

@@ -29,6 +29,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -43,63 +45,22 @@ jobs:
         run: npx playwright install --with-deps
 
       - name: Run Playwright tests
-        run: npx playwright test --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
+        env:
+          TESTDINO_TOKEN: ${{ secrets.TESTDINO_TOKEN }}
+        run: npx tdpw test --ci-run-id "${{ github.run_id }}-${{ github.run_attempt }}" -- --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
 
-      - name: Upload blob report
+      - name: Keep Playwright HTML report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: blob-report-${{ matrix.shardIndex }}
-          path: blob-report/
-          retention-days: 1
+          name: playwright-report-${{ matrix.shardIndex }}
+          path: playwright-report/
+          retention-days: 14
 
-      - name: Upload Playwright test results
+      - name: Keep Playwright test results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: test-results-${{ matrix.shardIndex }}
           path: test-results/
-          retention-days: 14
-
-  merge-and-upload:
-    if: ${{ !cancelled() }}
-    needs: test
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    env:
-      CI: true
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Download blob reports
-        uses: actions/download-artifact@v4
-        with:
-          path: all-blob-reports
-          pattern: blob-report-*
-          merge-multiple: true
-
-      - name: Merge Playwright reports to JSON
-        run: |
-          mkdir -p playwright-report
-          npx playwright merge-reports --reporter=json ./all-blob-reports > playwright-report/report.json
-
-      - name: Upload results to TestDino
-        run: npx tdpw upload ./playwright-report --token="${{ secrets.TESTDINO_TOKEN }}"
-
-      - name: Upload merged Playwright report
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-report
-          path: playwright-report/
           retention-days: 14

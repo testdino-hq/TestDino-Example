@@ -6,12 +6,12 @@ Playwright examples for CI/CD providers supported by [TestDino](https://app.test
 
 | Example | Description |
 | --- | --- |
-| [AWS CodeBuild](./aws-codebuild/README.md) | Run Playwright tests in AWS CodeBuild and upload results to TestDino |
-| [Azure DevOps](./azure-devops/README.md) | Run Playwright tests in Azure DevOps and upload results to TestDino |
-| [CircleCI](./circleci/README.md) | Run Playwright tests in CircleCI and upload results to TestDino |
-| [GitHub Actions](./github-actions/README.md) | Run Playwright tests in GitHub Actions and upload results to TestDino |
-| [GitLab CI](./gitlab-ci/README.md) | Run Playwright tests in GitLab CI/CD and upload results to TestDino |
-| [Jenkins](./jenkins/README.md) | Run Playwright tests in Jenkins and upload results to TestDino |
+| [AWS CodeBuild](./aws-codebuild/README.md) | Run Playwright tests in AWS CodeBuild and stream results to TestDino |
+| [Azure DevOps](./azure-devops/README.md) | Run Playwright tests in Azure DevOps and stream results to TestDino |
+| [CircleCI](./circleci/README.md) | Run Playwright tests in CircleCI and stream results to TestDino |
+| [GitHub Actions](./github-actions/README.md) | Run Playwright tests in GitHub Actions and stream results to TestDino |
+| [GitLab CI](./gitlab-ci/README.md) | Run Playwright tests in GitLab CI/CD and stream results to TestDino |
+| [Jenkins](./jenkins/README.md) | Run Playwright tests in Jenkins and stream results to TestDino |
 
 ## Support
 

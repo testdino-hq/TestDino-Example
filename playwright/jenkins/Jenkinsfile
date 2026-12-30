@@ -33,8 +33,7 @@ pipeline {
                             unstash 'source'
                             sh 'npm ci'
                             script {
-                                def testExitCode = sh(returnStatus: true, script: 'npx playwright test --shard=1/4')
-                                stash allowEmpty: true, includes: 'blob-report/**', name: 'blob-report-1'
+                                def testExitCode = sh(returnStatus: true, script: 'npx tdpw test --ci-run-id "$BUILD_TAG" -- --shard=1/4')
                                 junit allowEmptyResults: true, testResults: 'test-results/junit.xml'
                                 if (testExitCode != 0) {
                                     unstable('Playwright shard 1 reported test failures.')
@@ -49,8 +48,7 @@ pipeline {
                             unstash 'source'
                             sh 'npm ci'
                             script {
-                                def testExitCode = sh(returnStatus: true, script: 'npx playwright test --shard=2/4')
-                                stash allowEmpty: true, includes: 'blob-report/**', name: 'blob-report-2'
+                                def testExitCode = sh(returnStatus: true, script: 'npx tdpw test --ci-run-id "$BUILD_TAG" -- --shard=2/4')
                                 junit allowEmptyResults: true, testResults: 'test-results/junit.xml'
                                 if (testExitCode != 0) {
                                     unstable('Playwright shard 2 reported test failures.')
@@ -65,8 +63,7 @@ pipeline {
                             unstash 'source'
                             sh 'npm ci'
                             script {
-                                def testExitCode = sh(returnStatus: true, script: 'npx playwright test --shard=3/4')
-                                stash allowEmpty: true, includes: 'blob-report/**', name: 'blob-report-3'
+                                def testExitCode = sh(returnStatus: true, script: 'npx tdpw test --ci-run-id "$BUILD_TAG" -- --shard=3/4')
                                 junit allowEmptyResults: true, testResults: 'test-results/junit.xml'
                                 if (testExitCode != 0) {
                                     unstable('Playwright shard 3 reported test failures.')
@@ -81,8 +78,7 @@ pipeline {
                             unstash 'source'
                             sh 'npm ci'
                             script {
-                                def testExitCode = sh(returnStatus: true, script: 'npx playwright test --shard=4/4')
-                                stash allowEmpty: true, includes: 'blob-report/**', name: 'blob-report-4'
+                                def testExitCode = sh(returnStatus: true, script: 'npx tdpw test --ci-run-id "$BUILD_TAG" -- --shard=4/4')
                                 junit allowEmptyResults: true, testResults: 'test-results/junit.xml'
                                 if (testExitCode != 0) {
                                     unstable('Playwright shard 4 reported test failures.')
@@ -93,34 +89,11 @@ pipeline {
                 }
             }
         }
-
-        stage('Merge and upload') {
-            steps {
-                dir('merge') {
-                    unstash 'source'
-                    sh 'npm ci'
-                    dir('shard-1') { unstash 'blob-report-1' }
-                    dir('shard-2') { unstash 'blob-report-2' }
-                    dir('shard-3') { unstash 'blob-report-3' }
-                    dir('shard-4') { unstash 'blob-report-4' }
-                    sh '''
-                        mkdir -p all-blob-reports playwright-report
-                        for shard in shard-1 shard-2 shard-3 shard-4; do
-                          if [ -d "$shard/blob-report" ]; then
-                            cp "$shard"/blob-report/* all-blob-reports/
-                          fi
-                        done
-                    '''
-                    sh 'npx playwright merge-reports --reporter=json ./all-blob-reports > playwright-report/report.json'
-                    sh 'npx tdpw upload ./playwright-report --token="$TESTDINO_TOKEN"'
-                }
-            }
-        }
     }
 
     post {
         always {
-            archiveArtifacts artifacts: 'merge/playwright-report/**', allowEmptyArchive: true
+            archiveArtifacts artifacts: 'shard-*/playwright-report/**', allowEmptyArchive: true
         }
     }
 }

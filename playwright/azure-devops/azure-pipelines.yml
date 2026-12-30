@@ -41,8 +41,10 @@ stages:
           - script: npx playwright install --with-deps
             displayName: Install Playwright browsers
 
-          - script: npx playwright test --shard=$(SHARD)
+          - script: npx tdpw test --ci-run-id "$(Build.BuildId)" -- --shard=$(SHARD)
             displayName: Run Playwright shard $(SHARD)
+            env:
+              TESTDINO_TOKEN: $(TESTDINO_TOKEN)
 
           - task: PublishTestResults@2
             condition: always()
@@ -56,62 +58,7 @@ stages:
           - task: PublishPipelineArtifact@1
             condition: always()
             inputs:
-              targetPath: blob-report
-              artifact: blob-report-$(System.JobPositionInPhase)
-              publishLocation: pipeline
-            displayName: Publish shard blob report
-
-  - stage: MergeAndUpload
-    dependsOn: Test
-    condition: always()
-    jobs:
-      - job: MergeAndUpload
-        pool:
-          vmImage: ubuntu-latest
-        steps:
-          - checkout: self
-
-          - task: UseNode@1
-            inputs:
-              version: "20.x"
-            displayName: Install Node.js
-
-          - script: npm ci
-            displayName: Install dependencies
-
-          - task: DownloadPipelineArtifact@2
-            inputs:
-              patterns: "blob-report-*/*"
-              path: all-blob-reports
-            displayName: Download blob reports
-
-          - script: |
-              mkdir -p playwright-report all-blob-reports-flat
-              find all-blob-reports -type f -exec cp {} all-blob-reports-flat/ \;
-              if find all-blob-reports-flat -type f | grep -q .; then
-                npx playwright merge-reports --reporter=json ./all-blob-reports-flat > playwright-report/report.json
-              else
-                echo "No blob report files were found to merge."
-                exit 1
-              fi
-            displayName: Merge Playwright reports to JSON
-            condition: always()
-
-          - script: |
-              if [ ! -f playwright-report/report.json ]; then
-                echo "Merged report was not created, so TestDino upload is being skipped."
-                exit 0
-              fi
-              npx tdpw upload ./playwright-report --token="$TESTDINO_TOKEN"
-            displayName: Upload results to TestDino
-            condition: always()
-            env:
-              TESTDINO_TOKEN: $(TESTDINO_TOKEN)
-
-          - task: PublishPipelineArtifact@1
-            condition: always()
-            inputs:
               targetPath: playwright-report
-              artifact: playwright-report
+              artifact: playwright-report-$(System.JobPositionInPhase)
               publishLocation: pipeline
-            displayName: Publish merged Playwright report
+            displayName: Publish shard Playwright report
